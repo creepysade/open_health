@@ -138,6 +138,22 @@ jobs:
             MARKETING_VERSION="$MARKETING_VERSION" \
             CURRENT_PROJECT_VERSION="${{ steps.version.outputs.build }}"
 
+      - name: Package unsigned .ipa
+        if: inputs.unsigned_check == true
+        working-directory: apps/ios/OuraApp
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/OuraApp.xcarchive/Products/Applications/*.app build/ipa/Payload/
+          cd build/ipa && zip -qry ../OuraApp-unsigned.ipa Payload
+
+      - name: Upload unsigned .ipa
+        if: inputs.unsigned_check == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: OuraApp-unsigned-${{ env.MARKETING_VERSION }}-${{ steps.version.outputs.build }}
+          path: apps/ios/OuraApp/build/OuraApp-unsigned.ipa
+          if-no-files-found: error
+
       - name: Write ExportOptions.plist
         if: inputs.unsigned_check != true
         working-directory: apps/ios/OuraApp
